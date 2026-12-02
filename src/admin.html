@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>林西县第二小学教学资源平台 · 管理后台</title>
+<style>
+:root{
+  --brand:#1b6ec2; --brand-dark:#0d4a9e; --teal:#2bb3a8;
+  --ink:#1f2d3d; --muted:#6b7c93; --line:#e6edf5;
+  --bg:#f4f7fb; --card:#ffffff;
+  --shadow:0 8px 26px rgba(20,70,140,.08);
+  --shadow-hover:0 16px 36px rgba(20,70,140,.16);
+  --radius:16px; --danger:#e0483d;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ===== 登录遮罩 ===== */
+.login-mask{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0d4a9e 0%,#1b6ec2 50%,#2bb3a8 100%);padding:20px;}
+.login-card{width:min(360px,100%);background:#fff;border-radius:18px;padding:32px 28px;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;animation:pop .25s both;}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px);}to{opacity:1;transform:none;}}
+.login-card .logo{width:54px;height:54px;margin:0 auto 14px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#e4f0ff,#d7f5ef);}
+.login-card .logo svg{width:30px;height:30px;}
+.login-card h2{margin:0 0 6px;font-size:20px;font-weight:800;}
+.login-card .sub{margin:0 0 20px;font-size:13px;color:var(--muted);}
+.login-card input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
+  font-size:15px;text-align:center;outline:none;margin-bottom:6px;transition:border-color .2s,box-shadow .2s;}
+.login-card input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,110,194,.12);}
+.login-err{color:var(--danger);font-size:12px;min-height:18px;margin:2px 0 10px;}
+.login-card .btn{width:100%;height:44px;}
+.login-tip{margin-top:14px;font-size:12px;color:#9aabc0;}
+
+/* ===== 顶部 ===== */
+.topbar{
+  position:relative; overflow:hidden; padding:22px 20px; color:#fff;
+  background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 48%,var(--teal) 100%);
+}
+.orb{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0));}
+.orb-1{width:260px;height:260px;top:-130px;left:-60px;}
+.orb-2{width:170px;height:170px;top:-20px;right:6%;}
+.topbar-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-logo{width:50px;height:50px;flex:none;display:grid;place-items:center;
+  border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);}
+.brand-logo svg{width:30px;height:30px;}
+.brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:1px;line-height:1.25;}
+.brand p{margin:3px 0 0;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.82);}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.topbar-link{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:9px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.topbar-link:hover{background:rgba(255,255,255,.26);}
+.topbar-link svg{width:15px;height:15px;}
+
+/* ===== 导航标签 ===== */
+.tabs{
+  position:sticky; top:0; z-index:10; background:var(--card);
+  border-bottom:1px solid var(--line); box-shadow:0 4px 16px rgba(20,70,140,.06);
+}
+.tabs-inner{max-width:1180px;margin:0 auto;display:flex;gap:4px;padding:0 20px;overflow-x:auto;}
+.tab{
+  flex:none;border:0;background:none;padding:16px 18px;font-size:14px;font-weight:600;
+  color:var(--muted);cursor:pointer;position:relative;transition:color .2s;white-space:nowrap;
+}
+.tab:hover{color:var(--brand);}
+.tab.active{color:var(--brand);}
+.tab.active::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;
+  background:linear-gradient(90deg,var(--brand),var(--teal));
+}
+
+/* ===== 主区域 ===== */
+.admin-main{max-width:1180px;margin:0 auto;padding:26px 20px 60px;}
+.panel{display:none;animation:fade .25s both;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
+.panel-head h2{margin:0;font-size:20px;font-weight:800;}
+.panel-head h2::before{content:"";display:inline-block;width:5px;height:18px;border-radius:3px;
+  background:linear-gradient(var(--brand),var(--teal));margin-right:10px;vertical-align:-2px;}
+.panel-hint{font-size:13px;color:#9aabc0;margin:0 0 18px;}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  border:1px solid rgba(230,237,245,.9);padding:20px;}
+
+/* ===== 按钮 ===== */
+.btn{
+  height:38px;padding:0 16px;border-radius:9px;border:1px solid transparent;cursor:pointer;
+  font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .2s;white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;}
+.btn-primary{color:#fff;background:linear-gradient(135deg,var(--brand),#3a91d8);box-shadow:0 5px 12px rgba(27,110,194,.22);}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn-ghost{color:var(--brand);background:#fff;border-color:#cfe0f6;}
+.btn-ghost:hover{background:#f2f8ff;border-color:var(--brand);}
+.btn-danger{color:var(--danger);background:#fff;border-color:#f6d6d4;}
+.btn-danger:hover{background:#fdf1f0;border-color:var(--danger);}
+.btn-sm{height:32px;padding:0 12px;font-size:12px;border-radius:8px;}
+
+/* ===== 字典列表（学科/年级/分类） ===== */
+.dict-list{list-style:none;margin:0;padding:0;}
+.dict-item{
+  display:flex;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid var(--line);
+}
+.dict-item:last-child{border-bottom:0;}
+.dict-name{font-size:15px;font-weight:600;flex:1;}
+.dict-count{font-size:12px;color:#9aabc0;}
+.dict-actions{display:flex;gap:8px;}
+.empty-tip{text-align:center;color:var(--muted);padding:36px 12px;font-size:14px;}
+
+/* ===== 上传表单 ===== */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;}
+.form-field{display:flex;flex-direction:column;gap:7px;}
+.form-field.full{grid-column:1 / -1;}
+.form-field > span{font-size:12px;color:var(--muted);font-weight:600;}
+.form-field input,.form-field select{
+  height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
+  background:#f8fbff;color:var(--ink);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.form-field input:focus,.form-field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,110,194,.12);}
+.file-drop{
+  display:flex;align-items:center;gap:12px;padding:14px;border:1.5px dashed #c7d8ee;border-radius:12px;
+  background:#f8fbff;cursor:pointer;transition:all .2s;
+}
+.file-drop:hover{border-color:var(--brand);background:#f2f8ff;}
+.file-drop .file-icon-box{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:10px;
+  background:linear-gradient(135deg,#e4f0ff,#d7f5ef);}
+.file-drop .file-icon-box svg{width:22px;height:22px;}
+.file-drop .file-meta{min-width:0;}
+.file-drop .file-meta .f-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-drop .file-meta .f-size{font-size:12px;color:#9aabc0;margin-top:2px;}
+.file-drop .file-pick{font-size:13px;color:var(--muted);}
+.upload-actions{grid-column:1 / -1;display:flex;gap:12px;margin-top:4px;}
+
+/* ===== 资源管理 ===== */
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.cat-tab{
+  height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.cat-tab:hover{color:var(--brand);border-color:var(--brand);}
+.cat-tab.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),#3a91d8);
+  box-shadow:0 5px 12px rgba(27,110,194,.22);}
+.res-search{position:relative;max-width:420px;margin-bottom:14px;}
+.res-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.6;}
+.res-search input{
+  width:100%;height:40px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.res-search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,110,194,.12);}
+.table-wrap{overflow-x:auto;border-radius:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px;}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;}
+th{background:#f4f8fd;color:var(--muted);font-weight:700;font-size:12px;}
+td{color:var(--ink);}
+tr:last-child td{border-bottom:0;}
+.cell-name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.file-badge{display:inline-flex;align-items:center;gap:6px;}
+.file-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;color:#fff;font-size:10px;font-weight:800;}
+.file-chip .fname{color:var(--ink);font-size:12px;font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dl-count{font-weight:700;color:var(--brand);}
+.row-actions{display:flex;gap:6px;}
+
+/* ===== 分页控件（沿用前台） ===== */
+.pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.page-btn{
+  min-width:38px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.page-btn:hover:not(:disabled):not(.active){border-color:var(--brand);color:var(--brand);background:#f2f8ff;}
+.page-btn.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),#3a91d8);box-shadow:0 5px 12px rgba(27,110,194,.24);}
+.page-btn:disabled{opacity:.45;cursor:not-allowed;}
+.page-info{font-size:13px;color:var(--muted);margin-left:6px;}
+
+/* ===== 弹窗 ===== */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal.is-open{display:flex;}
+.modal-backdrop{position:absolute;inset:0;background:rgba(9,26,48,.62);backdrop-filter:blur(5px);}
+.modal-card{position:relative;z-index:1;width:min(520px,100%);background:#fff;border-radius:18px;
+  padding:22px;box-shadow:0 26px 70px rgba(0,0,0,.32);animation:pop .22s both;max-height:90vh;overflow:auto;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;}
+.modal-head h3{margin:0;font-size:17px;font-weight:700;}
+.modal-close{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#f1f5fa;color:var(--muted);
+  font-size:20px;line-height:1;cursor:pointer;transition:all .2s;}
+.modal-close:hover{background:#e2ebf6;color:var(--ink);}
+.modal-body .form-field{margin-bottom:14px;}
+.modal-body .form-field:last-child{margin-bottom:0;}
+.modal-text{font-size:14px;color:var(--ink);line-height:1.7;margin:0;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+/* ===== 轻提示 ===== */
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,16px);z-index:90;
+  background:rgba(23,42,66,.94);color:#fff;font-size:13px;padding:11px 20px;border-radius:10px;
+  box-shadow:0 10px 26px rgba(0,0,0,.22);opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;max-width:86vw;text-align:center;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ===== 页脚 ===== */
+.site-footer{background:linear-gradient(135deg,#123c78,#0d2f61);color:rgba(255,255,255,.72);
+  text-align:center;padding:18px 20px;font-size:12px;margin-top:20px;}
+
+@media (max-width:640px){
+  .topbar{padding:18px 16px;}
+  .brand h1{font-size:17px;}
+  .upload-grid{grid-template-columns:1fr;}
+  .panel-head h2{font-size:18px;}
+  .pagination{gap:6px;}
+  .page-btn{min-width:34px;height:34px;padding:0 9px;font-size:13px;}
+  .page-info{width:100%;text-align:center;margin-left:0;}
+}
+/* ===== 上传进度条 ===== */
+.upload-progress{margin-top:16px;padding:14px 16px;border:1px solid #dce8f6;border-radius:10px;background:#f4f9ff;}
+.upload-progress[hidden]{display:none;}
+.up-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;font-weight:700;color:#38587e;margin-bottom:9px;}
+.up-percent{font-variant-numeric:tabular-nums;color:var(--brand-dark);}
+.up-track{height:10px;border-radius:999px;background:#dce8f6;overflow:hidden;}
+.up-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--teal));transition:width .18s linear;}
+.up-detail{margin-top:8px;font-size:12px;color:#7b8ea6;line-height:1.6;word-break:break-all;}
+</style>
+</head>
+<body>
+
+<!-- ===== 登录遮罩（进入后台需密码） ===== -->
+<div class="login-mask" id="loginMask">
+  <div class="login-card">
+    <div class="logo">
+      <svg fill="none" stroke="#1b6ec2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+        <path d="M12 5.5C9.5 3.8 6.3 3.3 3 4v13c3.3-.7 6.5-.2 9 1.5 2.5-1.7 5.7-2.2 9-1.5V4c-3.3-.7-6.5-.2-9 1.5Z"/>
+        <path d="M12 5.5v13"/>
+      </svg>
+    </div>
+    <h2>管理后台登录</h2>
+    <p class="sub">请输入管理密码后进入</p>
+    <input autocomplete="off" id="loginPwd" placeholder="管理密码" type="password">
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-primary" id="loginBtn" type="button">进入后台</button>
+    <p class="login-tip">初始密码 admin123（可在后台「修改密码」中更改）</p>
+  </div>
+</div>
+
+<!-- ===== 顶部 ===== -->
+<header class="topbar">
+  <span class="orb orb-1"></span><span class="orb orb-2"></span>
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+          <path d="M12 5.5C9.5 3.8 6.3 3.3 3 4v13c3.3-.7 6.5-.2 9 1.5 2.5-1.7 5.7-2.2 9-1.5V4c-3.3-.7-6.5-.2-9 1.5Z"/>
+          <path d="M12 5.5v13"/>
+        </svg>
+      </div>
+      <div>
+        <h1>林西县第二小学教学资源平台</h1>
+        <p>管理后台</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-link" id="chgPwdBtn" type="button">
+        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        修改密码
+      </button>
+      <a class="topbar-link" href="index.html">
+        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        返回前台
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 导航标签 ===== -->
+<nav class="tabs">
+  <div class="tabs-inner" id="tabBar">
+    <button class="tab active" data-tab="subject" type="button">学科管理</button>
+    <button class="tab" data-tab="grade" type="button">年级管理</button>
+    <button class="tab" data-tab="category" type="button">资源分类管理</button>
+    <button class="tab" data-tab="upload" type="button">资源上传</button>
+    <button class="tab" data-tab="resource" type="button">资源管理</button>
+  </div>
+</nav>
+
+<main class="admin-main">
+
+  <!-- ===== 学科管理 ===== -->
+  <section class="panel active" id="panel-subject">
+    <div class="panel-head">
+      <h2>学科管理</h2>
+      <button class="btn btn-primary" data-add-dict="subject" type="button">+ 添加学科</button>
+    </div>
+    <p class="panel-hint">可添加、删除、修改学科；学科下仍存在资源时禁止删除；改名后已归属资源自动显示新名称。</p>
+    <div class="card"><ul class="dict-list" id="subjectList"></ul></div>
+  </section>
+
+  <!-- ===== 年级管理 ===== -->
+  <section class="panel" id="panel-grade">
+    <div class="panel-head">
+      <h2>年级管理</h2>
+      <button class="btn btn-primary" data-add-dict="grade" type="button">+ 添加年级</button>
+    </div>
+    <p class="panel-hint">规则与学科管理一致：可增删改，有资源时禁止删除，改名后资源自动显示新名称。</p>
+    <div class="card"><ul class="dict-list" id="gradeList"></ul></div>
+  </section>
+
+  <!-- ===== 资源分类管理 ===== -->
+  <section class="panel" id="panel-category">
+    <div class="panel-head">
+      <h2>资源分类管理</h2>
+      <button class="btn btn-primary" data-add-dict="category" type="button">+ 添加分类</button>
+    </div>
+    <p class="panel-hint">资源分类即内容类型（课件 / 教案 / 试卷 / 素材 / 微课），规则与学科、年级一致。</p>
+    <div class="card"><ul class="dict-list" id="categoryList"></ul></div>
+  </section>
+
+  <!-- ===== 资源上传 ===== -->
+  <section class="panel" id="panel-upload">
+    <div class="panel-head"><h2>资源上传</h2></div>
+    <p class="panel-hint">导入文件后自动以文件名填充资源名称（可修改）；文件已存在（按内容判断）或超过 10G 时立即提示、不可上传；上传后存储文件名以唯一 ID 命名。</p>
+    <div class="card">
+      <div class="upload-grid">
+        <label class="form-field full">
+          <span>选择文件（一次 1 个）</span>
+          <div class="file-drop" id="fileDrop">
+            <div class="file-icon-box">
+              <svg fill="none" stroke="#1b6ec2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+            </div>
+            <div class="file-meta">
+              <div class="f-name" id="fileNameText">点击选择要上传的文件</div>
+              <div class="f-size" id="fileSizeText">尚未选择文件</div>
+            </div>
+            <div class="file-pick" id="filePickText">选择</div>
+          </div>
+          <input accept="*/*" hidden id="fileInput" type="file">
+        </label>
+        <label class="form-field">
+          <span>资源名称（自动填充，可修改）</span>
+          <input autocomplete="off" id="upName" placeholder="选择文件后自动填充" type="text">
+        </label>
+        <label class="form-field">
+          <span>分享人</span>
+          <input autocomplete="off" id="upTeacher" placeholder="请输入分享人姓名" type="text">
+        </label>
+        <label class="form-field">
+          <span>资源分类</span>
+          <select id="upCategory"></select>
+        </label>
+        <label class="form-field">
+          <span>年级</span>
+          <select id="upGrade"></select>
+        </label>
+        <label class="form-field">
+          <span>学科</span>
+          <select id="upSubject"></select>
+        </label>
+        <div class="upload-actions">
+          <button class="btn btn-primary" id="upSubmit" type="button">确认上传</button>
+          <button class="btn btn-ghost" id="upReset" type="button">清空重填</button>
+        </div>
+        <div class="upload-progress" id="uploadProgress" hidden>
+          <div class="up-head"><span id="upPhase">正在上传…</span><span class="up-percent" id="upPercent">0%</span></div>
+          <div class="up-track"><div class="up-bar" id="upBar"></div></div>
+          <div class="up-detail" id="upDetail">准备上传…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 资源管理 ===== -->
+  <section class="panel" id="panel-resource">
+    <div class="panel-head"><h2>资源管理</h2></div>
+    <p class="panel-hint">按资源分类标签查看；支持按名称 / 分享人 / 学科 / 分类搜索；每页 10 条分页；可修改（弹窗）、可删除；下载数量由系统自动统计，仅在后台显示。</p>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="res-search">
+      <svg fill="none" stroke="#6b7c93" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input autocomplete="off" id="resSearch" placeholder="搜索资源名称、分享人、学科、分类…" type="search">
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>资源名称</th><th>分享人</th><th>分类</th><th>年级</th><th>学科</th>
+            <th>文件</th><th>上传时间</th><th>文件大小</th><th>下载数量</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="resTbody"></tbody>
+      </table>
+      <div class="empty-tip" id="resEmpty" hidden>没有匹配的资源</div>
+    </div>
+    <nav aria-label="资源列表分页" class="pagination" id="resPagination"></nav>
+  </section>
+
+</main>
+
+<footer class="site-footer">© 2026 林西县第二小学教学资源平台 · 管理后台（数据保存在 MySQL 数据库，与前台实时同步）</footer>
+
+<!-- ===== 通用弹窗 ===== -->
+<div aria-labelledby="modalTitle" aria-modal="true" class="modal" id="modal" role="dialog">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button aria-label="关闭" class="modal-close" data-close type="button">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   管理后台数据层：全部通过 Python + MySQL 后端接口读写
+   $ 必须置顶：const 存在暂时性死区，提前调用会中断整段脚本
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const DICTS = {
+  subject:  {key:'subjects',   listId:'subjectList',  label:'学科',     api:'subject'},
+  grade:    {key:'grades',     listId:'gradeList',    label:'年级',     api:'grade'},
+  category: {key:'categories', listId:'categoryList', label:'资源分类', api:'category'}
+};
+const MAX_FILE_BYTES = 10 * 1024 * 1024 * 1024;   /* 第 21 条：10G = 10 × 1024 MB */
+const RES_PAGE_SIZE = 10;
+/* 页面版本：必须与后端 app.py 的 APP_VERSION 一致，用于部署后自检 */
+const CLIENT_VERSION = '1.3.0';
+
+const state = {subjects:[], grades:[], categories:[], resources:[]};
+let adminTotal = 0, adminPages = 1, resPage = 1;
+let activeCategoryId = null, resKeyword = '', loadSeq = 0, loaded = false;
+let currentFile = null;
+
+const loginMask = $('loginMask'), loginPwd = $('loginPwd'), loginErr = $('loginErr');
+const modal = $('modal'), modalTitle = $('modalTitle'), modalBody = $('modalBody'), modalFoot = $('modalFoot');
+const fileInput = $('fileInput'), fileDrop = $('fileDrop');
+const upName = $('upName'), upTeacher = $('upTeacher');
+const upCategory = $('upCategory'), upGrade = $('upGrade'), upSubject = $('upSubject');
+
+/* ===== 通用工具 ===== */
+function escapeHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtSize(bytes){
+  if(bytes == null) return '—';
+  if(bytes >= 1073741824) return (bytes/1073741824).toFixed(2) + ' GB';
+  if(bytes >= 1048576) return (bytes/1048576).toFixed(1) + ' MB';
+  if(bytes >= 1024) return (bytes/1024).toFixed(1) + ' KB';
+  return bytes + ' B';
+}
+function extOf(name){ const m = /\.([^.]+)$/.exec(name || ''); return m ? m[1].toUpperCase() : ''; }
+const FILE_META = {
+  DOCX:{c1:'#2b6cd4',c2:'#5b9bff'}, DOC:{c1:'#2b6cd4',c2:'#5b9bff'},
+  PDF:{c1:'#e0483d',c2:'#ff8a5c'},
+  PPTX:{c1:'#d9762b',c2:'#ffb056'}, PPT:{c1:'#d9762b',c2:'#ffb056'},
+  XLSX:{c1:'#1f9d6b',c2:'#5ad39b'}, XLS:{c1:'#1f9d6b',c2:'#5ad39b'},
+  JPG:{c1:'#7a54c9',c2:'#b18aff'}, JPEG:{c1:'#7a54c9',c2:'#b18aff'}, PNG:{c1:'#7a54c9',c2:'#b18aff'},
+  MP4:{c1:'#c0397f',c2:'#ff7bb0'}, MP3:{c1:'#c0397f',c2:'#ff7bb0'},
+  WEBM:{c1:'#c0397f',c2:'#ff7bb0'}, MOV:{c1:'#c0397f',c2:'#ff7bb0'}
+};
+function fileChip(fileName){
+  const ext = extOf(fileName), m = FILE_META[ext] || {c1:'#607d9b',c2:'#90a8c4'};
+  return '<span class="file-badge"><span class="file-chip" style="background:linear-gradient(135deg,'+m.c1+','+m.c2+')">' + escapeHtml(ext || '文件') + '</span>' +
+         '<span class="fname" title="' + escapeHtml(fileName) + '">' + escapeHtml(fileName) + '</span></span>';
+}
+/* FNV-1a 32 位：用 Math.imul 保证与后端 Python 的整数运算逐位一致 */
+function fnv1a(buf){
+  let h = 0x811c9dc5;
+  const dv = new DataView(buf);
+  for(let i = 0; i < dv.byteLength; i++){
+    h ^= dv.getUint8(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'h' + h.toString(16).padStart(8, '0');
+}
+/* 快速内容指纹：只读取首尾各 4MB，10G 文件也能在选中时立即完成判重 */
+async function computeQuickHash(file){
+  const CHUNK = 4 * 1024 * 1024;
+  const head = await file.slice(0, Math.min(CHUNK, file.size)).arrayBuffer();
+  let tail = new ArrayBuffer(0);
+  if(file.size > CHUNK * 2) tail = await file.slice(file.size - CHUNK).arrayBuffer();
+  const joined = new Uint8Array(head.byteLength + tail.byteLength);
+  joined.set(new Uint8Array(head), 0);
+  joined.set(new Uint8Array(tail), head.byteLength);
+  return fnv1a(joined.buffer);
+}
+async function api(url, options, skipAuth){
+  let res;
+  try { res = await fetch(url, options || {}); }
+  catch(e){ throw new Error('无法连接服务器，请确认后端已启动'); }
+  let data = null;
+  try { data = await res.json(); } catch(e){ data = null; }
+  if(res.status === 503) throw new Error('系统尚未初始化，请先访问 init.html 完成数据库初始化');
+  if(res.status === 401 && !skipAuth){ showLogin('登录已失效，请重新登录'); throw new Error('登录已失效'); }
+  if(!data) throw new Error('服务器返回异常（HTTP ' + res.status + '）');
+  if(!res.ok || data.ok === false) throw new Error(data.error || ('请求失败（HTTP ' + res.status + '）'));
+  return data;
+}
+function apiJSON(url, method, body, skipAuth){
+  return api(url, {method:method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body || {})}, skipAuth);
+}
+
+/* ===== 部署自检：页面版本与后端版本不一致时提示，避免旧代码导致上传报 405 ===== */
+async function checkServerVersion(){
+  let info = null;
+  try {
+    const res = await fetch('api/version', {cache:'no-store'});
+    info = await res.json();
+  } catch(e){ info = null; }
+  if(info && info.ok && info.version === CLIENT_VERSION) return;
+  if(!document.body || typeof document.body.appendChild !== 'function') return;
+  const serverVersion = (info && info.version) ? info.version : '未检测到版本接口（后端为旧版）';
+  const box = document.createElement('div');
+  box.setAttribute('role', 'alert');
+  box.setAttribute('data-version-warn', '1');
+  box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:620px;margin:0 auto;' +
+    'padding:13px 42px 13px 15px;border-radius:12px;background:#fff7e8;border:1px solid #efc485;' +
+    'color:#7c4a10;font-size:13px;line-height:1.7;box-shadow:0 12px 32px rgba(30,60,100,.18);text-align:left;';
+  box.innerHTML = '<strong>提示：服务器后端不是最新版本</strong><br>' +
+    '页面版本 ' + escapeHtml(CLIENT_VERSION) + '，服务器版本 ' + escapeHtml(serverVersion) + '，' +
+    '两者不一致时上传大文件可能报 HTTP 405。请把最新的 app.py、db.py 重新上传到项目目录，' +
+    '在宝塔「Python 项目」里点「重启」，然后按 Ctrl+F5 刷新本页。';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label', '关闭提示');
+  close.style.cssText = 'position:absolute;top:8px;right:8px;border:0;background:transparent;' +
+    'font-size:20px;line-height:1;color:#a97a2c;cursor:pointer;padding:0 6px;';
+  close.addEventListener('click', () => box.remove());
+  box.appendChild(close);
+  document.body.appendChild(box);
+}
+
+/* ===== 弹窗 / 提示 ===== */
+function openModal(title, bodyHTML, footHTML){
+  modalTitle.textContent = title;
+  modalBody.innerHTML = bodyHTML;
+  modalFoot.innerHTML = footHTML || '';
+  modal.classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  modal.classList.remove('is-open');
+  modalBody.textContent = ''; modalFoot.textContent = '';
+  document.body.style.overflow = '';
+}
+let toastTimer;
+function showToast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function showAlert(title, msg){
+  openModal(title, '<p class="modal-text">' + escapeHtml(msg) + '</p>',
+    '<button class="btn btn-primary" id="alertOk" type="button">知道了</button>');
+  $('alertOk').addEventListener('click', closeModal);
+}
+function showConfirm(title, msg, onOk){
+  openModal(title, '<p class="modal-text">' + escapeHtml(msg) + '</p>',
+    '<button class="btn btn-ghost" id="cfCancel" type="button">取消</button>' +
+    '<button class="btn btn-danger" id="cfOk" type="button">确定删除</button>');
+  $('cfCancel').addEventListener('click', closeModal);
+  $('cfOk').addEventListener('click', () => { closeModal(); onOk(); });
+}
+
+/* ===== 登录 ===== */
+function showLogin(msg){
+  loginMask.style.display = 'flex';
+  loginErr.textContent = msg || '';
+}
+function enterAdmin(){
+  loginMask.style.display = 'none';
+  loginErr.textContent = '';
+  if(!loaded){ loaded = true; loadAll(); }
+}
+async function tryLogin(){
+  const pwd = loginPwd.value;
+  if(!pwd){ loginErr.textContent = '请输入管理密码'; return; }
+  try {
+    await apiJSON('api/admin/login', 'POST', {password:pwd}, true);
+    loginPwd.value = '';
+    enterAdmin();
+  } catch(e){ loginErr.textContent = e.message || '密码错误，请重新输入'; }
+}
+async function checkSession(){
+  try { const d = await api('api/admin/session'); if(d.authed) enterAdmin(); else showLogin(''); }
+  catch(e){ showLogin(e.message); }
+}
+
+/* ===== 标签切换 ===== */
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const panel = $('panel-' + tab); if(panel) panel.classList.add('active');
+  if(tab === 'resource') loadResourcesAdmin();
+}
+$('tabBar').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if(b) switchTab(b.dataset.tab);
+});
+modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+/* ===== 修改密码 ===== */
+$('chgPwdBtn').addEventListener('click', () => {
+  openModal('修改密码',
+    '<div class="form-field"><span>当前密码</span><input id="pwdOld" type="password" autocomplete="off"></div>' +
+    '<div class="form-field"><span>新密码</span><input id="pwdNew" type="password" autocomplete="off"></div>' +
+    '<div class="form-field"><span>确认新密码</span><input id="pwdNew2" type="password" autocomplete="off"></div>',
+    '<button class="btn btn-ghost" id="pwdCancel" type="button">取消</button>' +
+    '<button class="btn btn-primary" id="pwdOk" type="button">保存</button>');
+  $('pwdOk').addEventListener('click', async () => {
+    const o = $('pwdOld').value, n = $('pwdNew').value, n2 = $('pwdNew2').value;
+    if(!n){ showToast('请输入新密码'); return; }
+    if(n !== n2){ showToast('两次输入的新密码不一致'); return; }
+    try { await apiJSON('api/admin/password', 'POST', {old:o, new:n}); closeModal(); showToast('密码已修改'); }
+    catch(e){ showToast(e.message); }
+  });
+  $('pwdCancel').addEventListener('click', closeModal);
+});
+
+/* ===== 字典管理 ===== */
+function renderDict(type){
+  const cfg = DICTS[type], list = state[cfg.key], el = $(cfg.listId);
+  if(!list.length){ el.innerHTML = '<li class="empty-tip">暂无' + cfg.label + '，点击右上角添加</li>'; return; }
+  el.innerHTML = list.map(item =>
+    '<li class="dict-item">' +
+      '<span class="dict-name">' + escapeHtml(item.name) + '</span>' +
+      '<span class="dict-count">关联资源 ' + (item.count || 0) + ' 个</span>' +
+      '<span class="dict-actions">' +
+        '<button class="btn btn-ghost btn-sm" data-dict-edit="' + type + '" data-id="' + escapeHtml(item.id) + '" type="button">修改</button>' +
+        '<button class="btn btn-danger btn-sm" data-dict-del="' + type + '" data-id="' + escapeHtml(item.id) + '" type="button">删除</button>' +
+      '</span></li>').join('');
+}
+function renderAllDict(){ ['subject','grade','category'].forEach(renderDict); }
+function renderCatTabs(){
+  const tabs = $('catTabs');
+  if(!state.categories.length){ tabs.textContent = ''; activeCategoryId = null; return; }
+  if(!activeCategoryId || !state.categories.some(c => c.id === activeCategoryId)) activeCategoryId = state.categories[0].id;
+  tabs.innerHTML = state.categories.map(c =>
+    '<button class="cat-tab' + (c.id === activeCategoryId ? ' active' : '') + '" data-cat="' + escapeHtml(c.id) + '" type="button">' +
+    escapeHtml(c.name) + '</button>').join('');
+}
+function fillSelect(el, arr, placeholder){
+  el.textContent = '';
+  const first = document.createElement('option');
+  first.value = ''; first.textContent = placeholder;
+  el.appendChild(first);
+  arr.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; el.appendChild(o); });
+}
+function refreshUploadSelects(){
+  fillSelect(upCategory, state.categories, '请选择资源分类');
+  fillSelect(upGrade, state.grades, '请选择年级');
+  fillSelect(upSubject, state.subjects, '请选择学科');
+}
+async function loadDicts(){
+  const kinds = ['subject','grade','category'];
+  const results = await Promise.all(kinds.map(k => api('api/admin/dict/' + DICTS[k].api)));
+  state.subjects = results[0].items; state.grades = results[1].items; state.categories = results[2].items;
+  renderAllDict(); renderCatTabs(); refreshUploadSelects();
+}
+function showDictNameDialog(type, item){
+  const cfg = DICTS[type];
+  openModal((item ? '修改' : '添加') + cfg.label,
+    '<div class="form-field"><span>' + cfg.label + '名称</span>' +
+    '<input id="dictNameInput" type="text" value="' + escapeHtml(item ? item.name : '') + '" placeholder="请输入' + cfg.label + '名称" maxlength="20"></div>',
+    '<button class="btn btn-ghost" id="dnCancel" type="button">取消</button>' +
+    '<button class="btn btn-primary" id="dnOk" type="button">确定</button>');
+  $('dictNameInput').focus();
+  const ok = async () => {
+    const v = $('dictNameInput').value.trim();
+    if(!v){ showToast('请输入' + cfg.label + '名称'); return; }
+    if(state[cfg.key].some(x => x.name === v && (!item || x.id !== item.id))){ showToast('已存在同名' + cfg.label); return; }
+    try {
+      if(item) await apiJSON('api/admin/dict/' + cfg.api + '/' + encodeURIComponent(item.id), 'PUT', {name:v});
+      else await apiJSON('api/admin/dict/' + cfg.api, 'POST', {name:v});
+      await loadDicts(); await loadResourcesAdmin();
+      closeModal(); showToast('已保存');
+    } catch(e){ showToast(e.message); }
+  };
+  $('dnOk').addEventListener('click', ok);
+  $('dnCancel').addEventListener('click', closeModal);
+  $('dictNameInput').addEventListener('keydown', e => { if(e.key === 'Enter') ok(); });
+}
+function delDict(type, id){
+  const cfg = DICTS[type];
+  const item = state[cfg.key].find(x => x.id === id); if(!item) return;
+  if(item.count > 0){ showAlert('无法删除', '该' + cfg.label + '下仍存在资源，禁止删除。'); return; }
+  showConfirm('删除确认', '确定删除' + cfg.label + '「' + item.name + '」吗？删除后不可恢复。', async () => {
+    try { await api('api/admin/dict/' + cfg.api + '/' + encodeURIComponent(id), {method:'DELETE'}); await loadDicts(); showToast('已删除'); }
+    catch(e){ showToast(e.message); }
+  });
+}
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add-dict]'); if(add){ showDictNameDialog(add.dataset.addDict, null); return; }
+  const ed = e.target.closest('[data-dict-edit]');
+  if(ed){ const it = state[DICTS[ed.dataset.dictEdit].key].find(x => x.id === ed.dataset.id); if(it) showDictNameDialog(ed.dataset.dictEdit, it); return; }
+  const dl = e.target.closest('[data-dict-del]'); if(dl){ delDict(dl.dataset.dictDel, dl.dataset.id); return; }
+});
+
+/* ===== 上传表单 ===== */
+function resetUploadForm(){
+  currentFile = null;
+  fileInput.value = '';
+  upName.value = ''; upTeacher.value = '';
+  upCategory.value = ''; upGrade.value = ''; upSubject.value = '';
+  $('fileNameText').textContent = '点击选择要上传的文件';
+  $('fileSizeText').textContent = '尚未选择文件';
+  $('filePickText').textContent = '选择';
+}
+function resetFileOnly(){
+  currentFile = null; fileInput.value = ''; upName.value = '';
+  $('fileNameText').textContent = '点击选择要上传的文件';
+  $('fileSizeText').textContent = '尚未选择文件';
+  $('filePickText').textContent = '选择';
+}
+/* ===== 上传进度：fetch 无法监听上传进度，改用 XMLHttpRequest.upload.onprogress ===== */
+let uploading = false;
+function showProgress(phase, percent, detail){
+  const box = $('uploadProgress');
+  box.hidden = false;
+  $('upPhase').textContent = phase;
+  const p = Math.max(0, Math.min(100, Number(percent) || 0));
+  $('upPercent').textContent = p.toFixed(0) + '%';
+  $('upBar').style.width = p + '%';
+  $('upDetail').textContent = detail || '';
+}
+function hideProgress(){
+  $('uploadProgress').hidden = true;
+  $('upBar').style.width = '0%';
+}
+function setProgressError(msg){
+  $('upPhase').textContent = '上传失败';
+  $('upDetail').textContent = msg;
+}
+function fmtSpeed(bps){
+  if(bps >= 1048576) return (bps / 1048576).toFixed(1) + ' MB/s';
+  if(bps >= 1024) return (bps / 1024).toFixed(0) + ' KB/s';
+  return bps.toFixed(0) + ' B/s';
+}
+/* 分片大小 4MB：每个请求体都很小，不再依赖「单个 1GB+ 请求」能否穿过 Nginx / 代理 */
+const CHUNK_SIZE = 4 * 1024 * 1024;
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function makeForm(obj, blob){
+  const fd = new FormData();
+  Object.keys(obj).forEach(k => fd.append(k, obj[k]));
+  if(blob) fd.append('chunk', blob);
+  return fd;
+}
+function xhrPost(url, formData, onProgress, timeout){
+  return new Promise((resolve, reject) => {
+    let xhr;
+    try { xhr = new XMLHttpRequest(); }
+    catch(e){ reject(new Error('当前浏览器不支持文件上传，请更换浏览器')); return; }
+    xhr.open('POST', url, true);
+    xhr.timeout = timeout || 180000;
+    if(xhr.upload && onProgress) xhr.upload.addEventListener('progress', e => {
+      if(e.lengthComputable) onProgress(e.loaded, e.total);
+    });
+    xhr.addEventListener('load', () => {
+      let data = null;
+      try { data = JSON.parse(xhr.responseText); } catch(err){ data = null; }
+      if(xhr.status === 503){ reject(new Error('系统尚未初始化，请先访问 init.html')); return; }
+      if(xhr.status === 401){ showLogin('登录已失效，请重新登录'); reject(new Error('登录已失效，请重新登录')); return; }
+      if(xhr.status === 405){
+        reject(new Error('后端不支持分片上传（HTTP 405）：服务器上的 app.py 仍是旧版，或 gunicorn 未重启。请重新上传 app.py / db.py，在宝塔「Python 项目管理器」点「重启」，再 Ctrl+F5 刷新页面重试'));
+        return;
+      }
+      if(xhr.status === 413){ reject(new Error('服务器拒绝请求体（HTTP 413）：请在 Nginx 站点配置设 client_max_body_size 10240m 并重载；分片模式下只需 ≥ 8m 即可')); return; }
+      if(!data){ reject(new Error('服务器返回异常（HTTP ' + xhr.status + '，非 JSON 响应）。常见原因：Nginx 未正确反代到 gunicorn、client_max_body_size 过小或后端服务超时')); return; }
+      if(xhr.status < 200 || xhr.status >= 300 || data.ok === false){
+        reject(new Error(data.error || ('上传失败（HTTP ' + xhr.status + '）'))); return;
+      }
+      resolve(data);
+    });
+    xhr.addEventListener('error', () => reject(new Error('网络中断，上传失败；请检查反向代理与后端服务是否在运行')));
+    xhr.addEventListener('timeout', () => reject(new Error('上传超时；请检查 Nginx / gunicorn 超时设置')));
+    xhr.addEventListener('abort', () => reject(new Error('上传已取消')));
+    xhr.send(formData);
+  });
+}
+/* 单片失败自动重试 2 次；413 / 登录失效 / 未初始化属于配置问题，不重试 */
+async function sendChunkWithRetry(uploadId, index, total, blob, onProgress){
+  let lastErr = null;
+  for(let attempt = 1; attempt <= 3; attempt++){
+    try {
+      return await xhrPost('api/admin/resources/chunk',
+        makeForm({upload_id:uploadId, index:String(index), total:String(total)}, blob),
+        onProgress, 180000);
+    } catch(e){
+      lastErr = e;
+      if(/413|405|登录|初始化|后端不支持/.test(e.message) || attempt === 3) break;
+      await sleep(600 * attempt);
+    }
+  }
+  throw new Error('第 ' + (index + 1) + '/' + total + ' 片上传失败：' + (lastErr ? lastErr.message : '未知错误'));
+}
+
+/* fileInput 位于 <label> 内，label 的隐式关联会再触发一次文件选择窗口；
+   preventDefault 取消默认动作、stopPropagation 不让事件冒泡到 label，
+   并阻止 fileInput.click() 产生的 click 再冒泡，避免弹出两次窗口 */
+fileDrop.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  fileInput.click();
+});
+fileInput.addEventListener('click', e => e.stopPropagation());
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if(!file) return;
+  if(file.size > MAX_FILE_BYTES){
+    showAlert('文件超过上限', '所选文件「' + file.name + '」超过 10G，不允许上传。');
+    resetFileOnly(); return;
+  }
+  $('fileNameText').textContent = file.name;
+  $('fileSizeText').textContent = '正在校验文件内容…';
+  $('filePickText').textContent = '校验中';
+  showProgress('准备文件', 0, '正在读取文件首尾内容做重复校验…');
+  try {
+    const quick = await computeQuickHash(file);
+    const chk = await apiJSON('api/admin/resources/check', 'POST', {size:file.size, quick_hash:quick});
+    if(chk.oversize){ hideProgress(); showAlert('文件超过上限', chk.message || '所选文件超过 10G，不允许上传。'); resetFileOnly(); return; }
+    if(chk.exists){ hideProgress(); showAlert('文件已存在', '所选文件「' + file.name + '」内容已存在，不允许再次上传。'); resetFileOnly(); return; }
+    currentFile = {file:file, quick:quick, size:file.size};
+    upName.value = file.name;
+    $('fileNameText').textContent = file.name;
+    $('fileSizeText').textContent = '大小 ' + fmtSize(file.size);
+    $('filePickText').textContent = '已选择';
+    hideProgress();
+  } catch(e){
+    hideProgress(); resetFileOnly();
+    showAlert('文件校验失败', (e.message || '未知错误') + '。请重新选择文件后再试；若仍失败请检查后端服务与登录状态。');
+  }
+});
+$('upSubmit').addEventListener('click', async () => {
+  if(uploading) return;
+  if(!currentFile){
+    showAlert('尚未选择文件', '请先选择要上传的文件。若刚才已选过，可能是内容校验未完成或校验失败，请重新选择一次。');
+    return;
+  }
+  const name = upName.value.trim(), teacher = upTeacher.value.trim();
+  const categoryId = upCategory.value, gradeId = upGrade.value, subjectId = upSubject.value;
+  if(!name){ showToast('请填写资源名称'); return; }
+  if(!teacher){ showToast('请填写分享人'); return; }
+  if(!categoryId){ showToast('请选择资源分类'); return; }
+  if(!gradeId){ showToast('请选择年级'); return; }
+  if(!subjectId){ showToast('请选择学科'); return; }
+  const file = currentFile.file;
+  const total = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
+  const uploadId = 'u' + Date.now() + Math.floor(Math.random() * 100000);
+  const btn = $('upSubmit'), oldText = btn.textContent, started = Date.now();
+  uploading = true;
+  btn.disabled = true; btn.textContent = '上传中 0%';
+  $('upReset').disabled = true; fileInput.disabled = true;
+  showProgress('正在上传分片', 0, '0 B / ' + fmtSize(file.size) + ' · 共 ' + total + ' 片');
+  try {
+    for(let i = 0; i < total; i++){
+      const start = i * CHUNK_SIZE, end = Math.min(start + CHUNK_SIZE, file.size);
+      const blob = file.slice(start, end);
+      await sendChunkWithRetry(uploadId, i, total, blob, (loaded, all) => {
+        const frac = all ? loaded / all : 0;
+        const bytes = start + loaded;
+        const pct = (i + frac) / total * 100;
+        const sec = Math.max(0.001, (Date.now() - started) / 1000);
+        showProgress('正在上传分片（第 ' + (i + 1) + '/' + total + ' 片）', pct,
+          fmtSize(bytes) + ' / ' + fmtSize(file.size) + ' · ' + fmtSpeed(bytes / sec) + ' · 共 ' + total + ' 片');
+        btn.textContent = '上传中 ' + Math.floor(pct) + '%';
+      });
+    }
+    showProgress('服务器合并文件中', 100, '全部分片已上传，正在合并、校验内容并写入数据库…');
+    btn.textContent = '合并中…';
+    const res = await xhrPost('api/admin/resources/complete', makeForm({
+      upload_id:uploadId, total:String(total), size:String(file.size),
+      quick_hash:currentFile.quick, original_name:file.name,
+      name:name, teacher:teacher, category_id:categoryId,
+      grade_id:gradeId, subject_id:subjectId
+    }), null, 3600000);
+    showProgress('上传完成', 100, '存储文件名：' + res.stored_name);
+    btn.textContent = '上传完成';
+    resetUploadForm();
+    showToast('上传成功（存储文件名：' + res.stored_name + '）');
+    await loadDicts(); await loadResourcesAdmin();
+    setTimeout(hideProgress, 1600);
+  } catch(e){
+    setProgressError(e.message || '未知错误');
+    showAlert('上传失败', e.message || '未知错误');
+  } finally {
+    uploading = false;
+    btn.disabled = false; btn.textContent = oldText;
+    $('upReset').disabled = false; fileInput.disabled = false;
+  }
+});
+$('upReset').addEventListener('click', resetUploadForm);
+
+/* ===== 资源管理：分类标签 + 搜索 + 每页 10 条分页 ===== */
+function renderResourceTable(items, pages, total){
+  const tbody = $('resTbody'), empty = $('resEmpty');
+  empty.hidden = total !== 0;
+  tbody.innerHTML = items.map(r =>
+    '<tr>' +
+      '<td><span class="cell-name" title="' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + '</span></td>' +
+      '<td>' + escapeHtml(r.teacher) + '</td>' +
+      '<td>' + escapeHtml(r.category) + '</td>' +
+      '<td>' + escapeHtml(r.grade) + '</td>' +
+      '<td>' + escapeHtml(r.subject) + '</td>' +
+      '<td>' + fileChip(r.stored_name || (r.original_name || '演示资源')) + '</td>' +
+      '<td>' + escapeHtml(r.upload_time) + '</td>' +
+      '<td>' + fmtSize(r.file_size) + '</td>' +
+      '<td><span class="dl-count">' + r.downloads + '</span></td>' +
+      '<td><span class="row-actions">' +
+        '<button class="btn btn-ghost btn-sm" data-res-edit="' + escapeHtml(r.id) + '" type="button">修改</button>' +
+        '<button class="btn btn-danger btn-sm" data-res-del="' + escapeHtml(r.id) + '" type="button">删除</button>' +
+      '</span></td>' +
+    '</tr>').join('');
+  renderResourcePagination(pages, total);
+}
+function renderResourcePagination(pages, total){
+  const pag = $('resPagination');
+  if(total === 0){ pag.hidden = true; pag.textContent = ''; return; }
+  pag.hidden = false;
+  const MAX = 5;
+  let startPage = 1, endPage = pages;
+  if(pages > MAX){
+    const half = Math.floor(MAX / 2);
+    startPage = resPage - half; endPage = resPage + half;
+    if(startPage < 1){ startPage = 1; endPage = MAX; }
+    if(endPage > pages){ endPage = pages; startPage = pages - MAX + 1; }
+  }
+  let html = '<button class="page-btn" data-respage="prev"' + (resPage === 1 ? ' disabled' : '') + '>上一页</button>';
+  for(let p = startPage; p <= endPage; p++){
+    html += '<button class="page-btn' + (p === resPage ? ' active' : '') + '" data-respage="' + p + '"' +
+            (p === resPage ? ' aria-current="page"' : '') + '>' + p + '</button>';
+  }
+  html += '<button class="page-btn" data-respage="next"' + (resPage === pages ? ' disabled' : '') + '>下一页</button>';
+  html += '<span class="page-info">第 ' + resPage + ' / ' + pages + ' 页 · 共 ' + total + ' 条</span>';
+  pag.innerHTML = html;
+}
+async function loadResourcesAdmin(){
+  const seq = ++loadSeq;
+  const p = new URLSearchParams();
+  p.set('page', String(resPage));
+  if(activeCategoryId) p.set('category_id', activeCategoryId);
+  if(resKeyword.trim()) p.set('search', resKeyword.trim());
+  try {
+    const d = await api('api/admin/resources?' + p.toString());
+    if(seq !== loadSeq) return;
+    state.resources = d.items;
+    adminTotal = d.total; adminPages = d.pages; resPage = d.page;
+    renderResourceTable(d.items, d.pages, d.total);
+  } catch(e){ if(seq === loadSeq) showToast(e.message); }
+}
+$('catTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if(!b) return;
+  activeCategoryId = b.dataset.cat; resPage = 1; loadResourcesAdmin();
+});
+$('resSearch').addEventListener('input', () => { resKeyword = $('resSearch').value; resPage = 1; loadResourcesAdmin(); });
+$('resPagination').addEventListener('click', e => {
+  const btn = e.target.closest('[data-respage]');
+  if(!btn || btn.disabled) return;
+  const v = btn.dataset.respage;
+  const target = v === 'prev' ? resPage - 1 : v === 'next' ? resPage + 1 : Number(v);
+  if(target < 1 || target > adminPages || target === resPage) return;
+  resPage = target; loadResourcesAdmin();
+});
+function showResourceEditDialog(r){
+  const opts = (arr, sel) => arr.map(x => '<option value="' + escapeHtml(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + escapeHtml(x.name) + '</option>').join('');
+  openModal('修改资源',
+    '<div class="form-field"><span>资源名称</span><input id="reName" type="text" value="' + escapeHtml(r.name) + '"></div>' +
+    '<div class="form-field"><span>分享人</span><input id="reTeacher" type="text" value="' + escapeHtml(r.teacher) + '"></div>' +
+    '<div class="form-field"><span>资源分类</span><select id="reCat">' + opts(state.categories, r.category_id) + '</select></div>' +
+    '<div class="form-field"><span>年级</span><select id="reGrade">' + opts(state.grades, r.grade_id) + '</select></div>' +
+    '<div class="form-field"><span>学科</span><select id="reSubject">' + opts(state.subjects, r.subject_id) + '</select></div>' +
+    '<p class="modal-text" style="color:#9aabc0;font-size:12px;">文件本身不可替换；上传时间、文件大小、下载数量由系统维护，不可修改。</p>',
+    '<button class="btn btn-ghost" id="reCancel" type="button">取消</button>' +
+    '<button class="btn btn-primary" id="reOk" type="button">保存</button>');
+  const save = async () => {
+    const name = $('reName').value.trim(), teacher = $('reTeacher').value.trim();
+    if(!name){ showToast('请填写资源名称'); return; }
+    if(!teacher){ showToast('请填写分享人'); return; }
+    try {
+      await apiJSON('api/admin/resources/' + encodeURIComponent(r.id), 'PUT', {
+        name:name, teacher:teacher, category_id:$('reCat').value,
+        grade_id:$('reGrade').value, subject_id:$('reSubject').value
+      });
+      closeModal(); showToast('已保存');
+      await loadDicts(); await loadResourcesAdmin();
+    } catch(e){ showToast(e.message); }
+  };
+  $('reOk').addEventListener('click', save);
+  $('reCancel').addEventListener('click', closeModal);
+}
+$('resTbody').addEventListener('click', e => {
+  const ed = e.target.closest('[data-res-edit]');
+  if(ed){ const r = state.resources.find(x => x.id === ed.dataset.resEdit); if(r) showResourceEditDialog(r); return; }
+  const dl = e.target.closest('[data-res-del]');
+  if(dl){
+    const r = state.resources.find(x => x.id === dl.dataset.resDel); if(!r) return;
+    showConfirm('删除确认', '确定删除资源「' + r.name + '」吗？删除后不可恢复。', async () => {
+      try { await api('api/admin/resources/' + encodeURIComponent(r.id), {method:'DELETE'}); await loadDicts(); await loadResourcesAdmin(); showToast('已删除'); }
+      catch(err){ showToast(err.message); }
+    });
+  }
+});
+
+/* ===== 初始化 ===== */
+async function loadAll(){
+  try { await loadDicts(); await loadResourcesAdmin(); }
+  catch(e){ showToast(e.message); }
+}
+$('loginBtn').addEventListener('click', tryLogin);
+loginPwd.addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
+checkSession();
+checkServerVersion();
+</script>
+</body>
+</html>

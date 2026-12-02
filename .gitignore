@@ -1,0 +1,22 @@
+# Python 编译缓存
+__pycache__/
+*.py[cod]
+
+# 运行时生成（含数据库密码与 secret，禁止入库）
+config.json
+data/
+*.db
+*.db-journal
+.env
+
+# 部署包与备份体积产物
+*.zip
+*.bak
+*.old
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

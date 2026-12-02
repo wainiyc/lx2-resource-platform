@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>林西县第二小学教学资源平台 · 系统初始化</title>
+<style>
+:root{
+  --brand:#1b6ec2; --brand-dark:#0d4a9e; --teal:#2bb3a8;
+  --ink:#1f2d3d; --muted:#6b7c93; --line:#e6edf5;
+  --bg:#f4f7fb; --card:#ffffff;
+  --shadow:0 8px 26px rgba(20,70,140,.08);
+  --shadow-hover:0 16px 36px rgba(20,70,140,.16);
+  --radius:16px; --danger:#e0483d; --ok:#1f9d6b;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ===== 顶部 ===== */
+.topbar{
+  position:relative; overflow:hidden; padding:22px 20px; color:#fff;
+  background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 48%,var(--teal) 100%);
+}
+.orb{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0));}
+.orb-1{width:260px;height:260px;top:-130px;left:-60px;}
+.orb-2{width:170px;height:170px;top:-20px;right:6%;}
+.topbar-inner{position:relative;z-index:1;max-width:1080px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-logo{width:50px;height:50px;flex:none;display:grid;place-items:center;
+  border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);}
+.brand-logo svg{width:30px;height:30px;}
+.brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:1px;line-height:1.25;}
+.brand p{margin:3px 0 0;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.82);}
+.env-badge{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:9px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  font-size:13px;font-weight:600;white-space:nowrap;}
+.env-badge svg{width:15px;height:15px;}
+
+/* ===== 主体 ===== */
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px;}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin-bottom:20px;
+  border:1px solid #ffe0a6;background:#fff8e8;border-radius:12px;font-size:13px;line-height:1.75;color:#7a5a12;}
+.notice svg{width:18px;height:18px;flex:none;margin-top:2px;}
+.notice strong{color:#8a5a00;}
+
+/* 步骤条 */
+.steps{display:flex;align-items:center;gap:8px;margin:0 0 20px;flex-wrap:wrap;}
+.step{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:13px;color:var(--muted);font-weight:600;
+  transition:all .25s;}
+.step-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:#e9eff7;color:var(--muted);font-size:12px;font-weight:800;}
+.step.active{background:#eaf3ff;border-color:#bcd8f7;color:var(--brand-dark);}
+.step.active .step-num{background:var(--brand);color:#fff;}
+.step.done{background:#e9f8f1;border-color:#bde8d5;color:#177a53;}
+.step.done .step-num{background:var(--ok);color:#fff;}
+.step-line{width:22px;height:2px;background:var(--line);}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px;margin-bottom:20px;}
+.card h2{margin:0 0 6px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px;}
+.card h2 .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;
+  background:#eaf3ff;color:var(--brand-dark);letter-spacing:.5px;}
+.card .hint{margin:0 0 20px;font-size:13px;color:var(--muted);line-height:1.7;}
+
+/* 表单 */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+.field > span{font-size:13px;font-weight:700;color:#38495d;}
+.field > span em{font-style:normal;color:var(--danger);}
+.field input,.field select{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);
+  border-radius:9px;font-size:14px;color:var(--ink);background:#fff;outline:none;
+  transition:border-color .2s,box-shadow .2s;}
+.field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,110,194,.12);}
+.field input::placeholder{color:#a8b7c9;}
+.pwd-wrap{position:relative;}
+.pwd-wrap input{padding-right:64px;}
+.pwd-toggle{position:absolute;right:6px;top:6px;height:30px;padding:0 10px;border:0;border-radius:6px;
+  background:#eef4fb;color:var(--brand-dark);font-size:12px;font-weight:700;cursor:pointer;}
+.pwd-toggle:hover{background:#dfeafb;}
+.form-err{min-height:20px;margin:12px 0 0;font-size:12.5px;color:var(--danger);}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;
+  border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn svg{width:16px;height:16px;}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+  box-shadow:0 6px 16px rgba(27,110,194,.25);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(27,110,194,.32);}
+.btn-ghost{background:#fff;color:var(--brand-dark);border:1px solid #c8daf0;}
+.btn-ghost:hover{background:#f0f6ff;}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none;}
+.safe-tip{margin:16px 0 0;font-size:12px;color:#8fa0b5;line-height:1.7;}
+
+/* 执行计划 */
+.plan{margin-bottom:18px;}
+.plan-title{font-size:13px;font-weight:700;color:#38495d;margin:0 0 10px;}
+.plan-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+.plan-list li{display:flex;align-items:center;gap:10px;font-size:13px;color:#4a5c71;}
+.plan-list li .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none;}
+.tables{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.table-chip{padding:6px 11px;border-radius:8px;background:#eef4fb;border:1px solid #dce8f6;
+  font-size:12px;color:#38587e;font-weight:600;}
+.table-chip b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--brand-dark);}
+.plan-note{margin:10px 0 0;font-size:12px;color:#9aabc0;line-height:1.7;}
+
+/* 日志 */
+.log{background:#f8fbff;border:1px solid var(--line);border-radius:11px;padding:14px 16px;
+  min-height:120px;max-height:280px;overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;font-size:12.5px;line-height:1.9;}
+.log-empty{color:#a8b7c9;}
+.log-line{display:flex;gap:9px;color:#42566d;}
+.log-line .mark{flex:none;font-weight:800;}
+.log-line.ok .mark{color:var(--ok);}
+.log-line.info .mark{color:var(--brand);}
+.log-line.warn .mark{color:#d08a1a;}
+.log-line.ok{color:#1f7a56;}
+.log-line.info{color:#2f5d94;}
+.log-line.warn{color:#9a6b12;}
+.result{margin-top:16px;padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.7;}
+.result.ok{background:#e9f8f1;border:1px solid #bde8d5;color:#177a53;}
+.result.warn{background:#fff8e8;border:1px solid #ffe0a6;color:#8a5a00;}
+
+/* 完成卡片 */
+.success-card{border-color:#bde8d5;background:linear-gradient(180deg,#f4fdf8,#fff 60%);}
+.success-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.success-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:#d8f3e6;color:var(--ok);flex:none;}
+.success-icon svg{width:24px;height:24px;}
+.success-card p{margin:0 0 16px;font-size:13px;color:#4a5c71;line-height:1.8;}
+.entry-links{display:flex;gap:12px;flex-wrap:wrap;}
+.entry{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;
+  font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));}
+.entry.secondary{background:#fff;color:var(--brand-dark);border:1px solid #c8daf0;}
+.entry svg{width:16px;height:16px;}
+.entry:hover{opacity:.9;}
+
+/* 页脚 / toast */
+.footer{text-align:center;padding:22px 20px 30px;font-size:12px;color:#8fa0b5;line-height:2;
+  border-top:1px solid var(--line);background:#fff;}
+.footer a{color:var(--brand);font-weight:600;}
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,16px);z-index:200;
+  padding:11px 20px;border-radius:10px;background:rgba(31,45,61,.94);color:#fff;font-size:13px;
+  opacity:0;pointer-events:none;transition:all .25s;max-width:min(90vw,520px);text-align:center;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+@media (max-width:767px){
+  .brand h1{font-size:17px;}
+  .brand p{font-size:11px;letter-spacing:1px;}
+  .brand-logo{width:42px;height:42px;}
+  .env-badge{font-size:12px;padding:7px 11px;}
+  .wrap{padding:18px 14px 40px;}
+  .card{padding:18px 16px;}
+  .form-grid{grid-template-columns:1fr;gap:14px;}
+  .actions .btn{flex:1 1 100%;}
+  .step{padding:8px 10px;font-size:12px;}
+  .step-line{width:10px;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8.5 12 4l9 4.5-9 4.5Z"/><path d="M7 10.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-5.5"/><path d="M21 8.5V15"/>
+        </svg>
+      </div>
+      <div>
+        <h1>林西县第二小学教学资源平台</h1>
+        <p>系统初始化 · 数据库配置</p>
+      </div>
+    </div>
+    <div class="env-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+      后端：Python + MySQL
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+    <div>
+      <strong>首次部署请先完成初始化</strong>：填写 MySQL 连接信息后点「测试连接」确认可用，再点「开始初始化」，由 <strong>Python 后端</strong>连接数据库并创建所需数据表。初始化完成后即可使用前台与后台；连接信息只提交给后端，不会显示在页面上。
+    </div>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="step active" data-step="1"><span class="step-num">1</span>连接配置</div>
+    <div class="step-line"></div>
+    <div class="step" data-step="2"><span class="step-num">2</span>执行初始化</div>
+    <div class="step-line"></div>
+    <div class="step" data-step="3"><span class="step-num">3</span>完成</div>
+  </div>
+
+  <section class="card">
+    <h2><span class="badge">STEP 1</span>数据库连接配置</h2>
+    <p class="hint">填写 MySQL 连接信息。访问初始化入口后，Python 后端将使用这些信息连接数据库并创建所需数据表。</p>
+    <form class="form-grid" id="dbForm" autocomplete="off" onsubmit="return false;">
+      <label class="field">
+        <span>主机地址 <em>*</em></span>
+        <input id="dbHost" type="text" value="127.0.0.1" placeholder="例如 127.0.0.1 或 localhost">
+      </label>
+      <label class="field">
+        <span>端口 <em>*</em></span>
+        <input id="dbPort" type="text" inputmode="numeric" value="3306" placeholder="默认 3306">
+      </label>
+      <label class="field">
+        <span>数据库名 <em>*</em></span>
+        <input id="dbName" type="text" value="lx2_resource" placeholder="例如 lx2_resource">
+      </label>
+      <label class="field">
+        <span>字符集</span>
+        <select id="dbCharset">
+          <option value="utf8mb4">utf8mb4（推荐）</option>
+          <option value="utf8">utf8</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>用户名 <em>*</em></span>
+        <input id="dbUser" type="text" value="root" placeholder="MySQL 用户名">
+      </label>
+      <label class="field">
+        <span>密码 <em>*</em></span>
+        <div class="pwd-wrap">
+          <input id="dbPwd" type="password" placeholder="请输入数据库密码">
+          <button class="pwd-toggle" id="togglePwd" type="button">显示</button>
+        </div>
+      </label>
+    </form>
+    <div class="form-err" id="formErr"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="testBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        测试连接
+      </button>
+      <button class="btn btn-primary" id="initBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        开始初始化
+      </button>
+    </div>
+    <p class="safe-tip">连接信息仅提交给 Python 后端，不写入浏览器本地存储；密码写入服务器 config.json（权限 600），不会返回给页面。初始化完成后表单将锁定；如需重新初始化，请删除服务器上的 config.json 并重启项目。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge">STEP 2</span>初始化执行</h2>
+    <p class="hint">初始化将依次完成以下步骤；下方区域用于展示后端返回的执行日志与结果。</p>
+    <div class="plan">
+      <div class="plan-title">预计执行步骤</div>
+      <ul class="plan-list" id="planList"></ul>
+      <div class="plan-title" style="margin-top:16px;">预计创建的数据表</div>
+      <div class="tables" id="tableChips"></div>
+      <p class="plan-note">以上为本次初始化将创建的数据表；已存在的数据表不会被覆盖，已有资源数据也不会被清空。</p>
+    </div>
+    <div class="log" id="log"><div class="log-empty">尚未开始初始化，日志将在此显示……</div></div>
+    <div class="result" id="result" hidden></div>
+  </section>
+
+  <section class="card success-card" id="successCard" hidden>
+    <div class="success-head">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 7"/></svg>
+      </div>
+      <h2 id="successHeadText" style="margin:0;">初始化完成</h2>
+    </div>
+    <p>数据库连接成功，所需数据表已创建完成，初始学科 / 年级 / 资源分类与后台初始密码（admin123）均已写入。现在可以前往资源首页或管理后台使用；请登录后及时在后台修改初始密码。</p>
+    <div class="entry-links">
+      <a class="entry" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+        前往资源首页
+      </a>
+      <a class="entry secondary" href="admin.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        前往管理后台
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div>相关链接：<a href="index.html">资源首页</a> · <a href="admin.html">管理后台</a> · <a href="init.html">系统初始化</a></div>
+  <div>联系电话：000-0000-0000（占位，待提供）</div>
+  <div>© 林西县第二小学教学资源平台</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   系统初始化：调用 Python 后端连接 MySQL 并创建所需数据表
+   接口地址全部写成不带前导斜杠的相对路径 api/xxx
+   $ 必须置顶：const 存在暂时性死区，提前调用会中断整段脚本
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const STEPS = [
+  '连接 MySQL 服务器（主机 / 端口 / 账号）',
+  '校验字符集并创建数据库（如不存在）',
+  '创建所需数据表与索引',
+  '写入初始字典数据与系统配置（后台初始密码 admin123）',
+  '校验数据表完整性，返回初始化结果'
+];
+const TABLES = [
+  {name:'subjects', label:'学科'},
+  {name:'grades', label:'年级'},
+  {name:'categories', label:'资源分类'},
+  {name:'resources', label:'资源'},
+  {name:'settings', label:'系统配置'}
+];
+let busy = false;
+let initialized = false;
+
+function escapeHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+function setStep(n){
+  const items = document.querySelectorAll('.step');
+  for(let i = 0; i < items.length; i++){
+    const el = items[i], cur = Number(el.getAttribute('data-step'));
+    el.classList.toggle('active', cur === n);
+    el.classList.toggle('done', cur < n);
+  }
+}
+function appendLog(text, kind){
+  const log = $('log');
+  const empty = log.querySelector ? log.querySelector('.log-empty') : null;
+  if(empty) empty.remove();
+  const line = document.createElement('div');
+  line.className = 'log-line ' + (kind || 'info');
+  const mark = document.createElement('span');
+  mark.className = 'mark';
+  mark.textContent = kind === 'ok' ? '✓' : (kind === 'warn' ? '!' : '·');
+  const body = document.createElement('span');
+  body.textContent = text;
+  line.appendChild(mark); line.appendChild(body);
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+function renderPlan(){
+  const list = $('planList');
+  list.textContent = '';
+  STEPS.forEach((s, i) => {
+    const li = document.createElement('li'), dot = document.createElement('span');
+    dot.className = 'dot'; li.appendChild(dot);
+    li.appendChild(document.createTextNode((i + 1) + '. ' + s));
+    list.appendChild(li);
+  });
+  const chips = $('tableChips');
+  chips.textContent = '';
+  TABLES.forEach(t => {
+    const chip = document.createElement('span'), b = document.createElement('b');
+    chip.className = 'table-chip'; b.textContent = t.name;
+    chip.appendChild(b); chip.appendChild(document.createTextNode(' · ' + t.label));
+    chips.appendChild(chip);
+  });
+}
+function readForm(){
+  return {
+    host:$('dbHost').value.trim(), port:$('dbPort').value.trim(),
+    name:$('dbName').value.trim(), charset:$('dbCharset').value,
+    user:$('dbUser').value.trim(), password:$('dbPwd').value
+  };
+}
+function validate(v){
+  if(!v.host) return '请填写主机地址';
+  if(!v.port) return '请填写端口';
+  if(!/^\d+$/.test(v.port) || Number(v.port) < 1 || Number(v.port) > 65535) return '端口需为 1～65535 的数字';
+  if(!v.name) return '请填写数据库名';
+  if(!/^[A-Za-z0-9_]+$/.test(v.name)) return '数据库名只能包含字母、数字与下划线';
+  if(!v.user) return '请填写用户名';
+  if(!v.password) return '请填写数据库密码';
+  return '';
+}
+async function api(url, options){
+  let res;
+  try { res = await fetch(url, options || {}); }
+  catch(e){ throw new Error('无法连接后端服务，请确认 Python 项目已启动'); }
+  let data = null;
+  try { data = await res.json(); } catch(e){ data = null; }
+  if(!data) throw new Error('后端返回异常（HTTP ' + res.status + '）');
+  if(!res.ok || data.ok === false) throw new Error(data.error || ('请求失败（HTTP ' + res.status + '）'));
+  return data;
+}
+function apiJSON(url, body){ return api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); }
+
+function showResult(kind, html){
+  const r = $('result');
+  r.hidden = false;
+  r.className = 'result ' + kind;
+  r.innerHTML = html;
+}
+function lockForm(lock){
+  ['dbHost','dbPort','dbName','dbCharset','dbUser','dbPwd'].forEach(id => { $(id).disabled = lock; });
+  $('initBtn').disabled = lock;
+  $('testBtn').disabled = lock;
+  $('togglePwd').disabled = lock;
+}
+function showSuccess(message){
+  setStep(3);
+  $('successCard').hidden = false;
+  $('successHeadText').textContent = message || '初始化完成';
+}
+
+/* ===== 页面加载：查询初始化状态 ===== */
+async function boot(){
+  renderPlan();
+  try {
+    const d = await api('api/init/status');
+    if(d.initialized){
+      initialized = true;
+      appendLog('数据库已初始化（' + (d.init_time || '时间未记录') + '），连接信息：' +
+                d.db.host + ':' + d.db.port + ' / ' + d.db.name, 'ok');
+      TABLES.forEach(t => appendLog('数据表 ' + t.name + '（' + t.label + '）已就绪', 'ok'));
+      showResult('ok', '<strong>系统已完成初始化</strong><br>可直接前往资源首页或管理后台使用；如需重新初始化，请删除服务器上的 config.json 后重启项目。');
+      lockForm(true);
+      showSuccess('系统已完成初始化');
+    } else {
+      if(d.error) appendLog(d.error, 'warn');
+      appendLog('尚未初始化，请填写数据库连接信息后点击「开始初始化」。', 'info');
+    }
+  } catch(e){ appendLog(e.message, 'warn'); }
+}
+
+/* ===== 测试连接 ===== */
+async function doTest(){
+  if(busy || initialized) return;
+  const cfg = readForm(), err = validate(cfg);
+  $('formErr').textContent = err;
+  if(err){ showToast('请先补全数据库连接信息'); return; }
+  $('testBtn').disabled = true;
+  appendLog('正在测试数据库连接…', 'info');
+  try {
+    const d = await apiJSON('api/init/test', cfg);
+    appendLog('连接成功：' + (d.version || ''), 'ok');
+    showResult('ok', '<strong>连接测试成功</strong><br>可以点击「开始初始化」创建数据库与数据表。');
+  } catch(e){
+    appendLog('连接失败：' + e.message, 'warn');
+    showResult('warn', '<strong>连接失败</strong><br>' + escapeHtml(e.message));
+  } finally { if(!initialized) $('testBtn').disabled = false; }
+}
+
+/* ===== 开始初始化 ===== */
+async function runInit(){
+  if(busy || initialized) return;
+  const cfg = readForm(), err = validate(cfg);
+  $('formErr').textContent = err;
+  if(err){ showToast('请先补全数据库连接信息'); return; }
+  busy = true;
+  lockForm(true);
+  $('initBtn').disabled = true;
+  $('result').hidden = true;
+  $('successCard').hidden = true;
+  $('log').textContent = '';
+  setStep(2);
+  appendLog('开始初始化：连接信息 ' + cfg.host + ':' + cfg.port + ' / ' + cfg.name + '（' + cfg.charset + '）', 'info');
+  try {
+    const d = await apiJSON('api/init/run', cfg);
+    (d.logs || []).forEach(item => appendLog(item.text, item.kind));
+    showResult('ok', '<strong>初始化完成</strong><br>已创建 ' + (d.tables || []).length + ' 张数据表，初始字典与后台密码已写入。');
+    initialized = true;
+    showSuccess('初始化完成');
+  } catch(e){
+    appendLog('初始化失败：' + e.message, 'warn');
+    showResult('warn', '<strong>初始化失败</strong><br>' + escapeHtml(e.message) + '<br>请检查连接信息与数据库账号权限后重试。');
+    lockForm(false);
+  } finally { busy = false; }
+}
+
+/* ===== 事件绑定 ===== */
+$('togglePwd').addEventListener('click', () => {
+  const input = $('dbPwd'), showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  $('togglePwd').textContent = showing ? '显示' : '隐藏';
+});
+$('testBtn').addEventListener('click', doTest);
+$('initBtn').addEventListener('click', runInit);
+$('dbForm').addEventListener('submit', e => e.preventDefault());
+
+boot();
+</script>
+</body>
+</html>
